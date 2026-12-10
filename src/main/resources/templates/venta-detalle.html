@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalle de venta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('historial')}"></header>
+<main class="wrap narrow">
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <article class="panel">
+    <div class="panel-head">
+      <div>
+        <h1 style="font-size:1.25rem" th:text="'Venta N° ' + ${venta.id}">Venta N° 1</h1>
+        <span class="muted" th:text="${#temporals.format(venta.fecha,'dd/MM/yyyy HH:mm')}">fecha</span>
+      </div>
+      <span class="chip chip-ok" th:text="${venta.estado == 'COMPLETADA'} ? 'Completada' : ${venta.estado}">Completada</span>
+    </div>
+    <dl class="meta">
+      <div><dt>Cliente</dt><dd th:text="${venta.clienteNombres}">Cliente</dd></div>
+      <div><dt>Documento</dt><dd th:text="${venta.clienteDocumento}">00000000</dd></div>
+      <div><dt>Vendedor</dt><dd th:text="${venta.usuarioNombre}">Vendedor</dd></div>
+    </dl>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. unitario</th><th class="num">Subtotal</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${venta.detalles}">
+            <td><div class="cell-main" th:text="${d.productoNombre}">Producto</div><div class="cell-sub" th:text="${d.productoCodigo}">SKU</div></td>
+            <td class="num" th:text="${d.cantidad}">1</td>
+            <td class="num" th:text="${#numbers.formatDecimal(d.precioUnitario,1,'COMMA',2,'POINT')}">0.00</td>
+            <td class="num" th:text="${#numbers.formatDecimal(d.subtotal,1,'COMMA',2,'POINT')}">0.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <div class="sum-row"><span>Subtotal</span><span th:text="'S/ ' + ${#numbers.formatDecimal(venta.subtotal,1,'COMMA',2,'POINT')}">S/ 0.00</span></div>
+      <div class="sum-row"><span>IGV</span><span th:text="'S/ ' + ${#numbers.formatDecimal(venta.igv,1,'COMMA',2,'POINT')}">S/ 0.00</span></div>
+      <div class="sum-total"><span>Total</span><span class="amount" th:text="'S/ ' + ${#numbers.formatDecimal(venta.total,1,'COMMA',2,'POINT')}">S/ 0.00</span></div>
+    </div>
+  </article>
+  <div class="form-actions no-print" style="margin-top:16px">
+    <a class="btn btn-primary" th:href="@{/ventas/nueva}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nueva venta</a>
+    <a class="btn" th:href="@{/ventas}">Volver al historial</a>
+    <button type="button" class="btn" data-print><svg class="ico" aria-hidden="true"><use href="#i-printer"/></svg>Imprimir</button>
+  </div>
+</main>
+</body>
+</html>

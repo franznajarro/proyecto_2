@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('usuarios')}"></header>
+<main class="wrap">
+  <div class="page-head"><div><h1>Usuarios y roles</h1><p>Define quién accede al sistema y qué puede hacer.</p></div></div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head"><h2 th:text="${usuario.id == null} ? 'Nuevo usuario' : 'Editar usuario'">Nuevo usuario</h2></div>
+      <form class="panel-body" th:action="@{/usuarios/guardar}" method="post">
+        <input type="hidden" name="id" th:value="${usuario.id}">
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" name="nombre" th:value="${usuario.nombre}" maxlength="100" required>
+        </div>
+        <div class="field" th:if="${usuario.id == null}">
+          <label for="correo">Correo</label>
+          <input id="correo" name="correo" type="email" maxlength="120" autocomplete="off" required>
+        </div>
+        <div class="field" th:unless="${usuario.id == null}">
+          <label for="correoFijo">Correo</label>
+          <input id="correoFijo" th:value="${usuario.correo}" disabled>
+        </div>
+        <div class="field" th:if="${usuario.id == null}">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <span class="hint">Mínimo 8 caracteres, con letras y números.</span>
+        </div>
+        <div class="field">
+          <label for="rol">Rol</label>
+          <select id="rol" name="rol" required>
+            <option value="VENDEDOR" th:selected="${usuario.rolNombre == 'VENDEDOR'}">Vendedor: consulta y registra ventas</option>
+            <option value="ADMIN" th:selected="${usuario.rolNombre == 'ADMIN'}">Administrador: acceso completo</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary">Guardar usuario</button>
+          <a class="btn" th:href="@{/usuarios}" th:if="${usuario.id != null}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="u : ${usuarios}" th:classappend="${!u.estado} ? 'is-off'">
+              <td><div class="cell-main" th:text="${u.nombre}">Nombre</div><div class="cell-sub" th:text="${u.correo}">correo</div></td>
+              <td><span class="chip chip-info" th:text="${u.rolNombre == 'ADMIN'} ? 'Administrador' : 'Vendedor'">Rol</span></td>
+              <td><span class="chip" th:classappend="${u.estado} ? 'chip-ok' : 'chip-muted'" th:text="${u.estado} ? 'Activo' : 'Inactivo'">Activo</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-sm" th:href="@{/usuarios(editar=${u.id})}"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</a>
+                  <form class="inline" th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post"
+                        th:data-confirm="${u.estado} ? '¿Desactivar este usuario? No podrá iniciar sesión.'">
+                    <input type="hidden" name="activo" th:value="${!u.estado}">
+                    <button class="btn btn-sm" th:classappend="${u.estado} ? 'btn-danger'" th:text="${u.estado} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

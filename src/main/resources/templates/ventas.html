@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ventas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('historial')}"></header>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>Ventas</h1><p>Historial por rango de fechas.</p></div>
+    <div class="head-actions"><a class="btn btn-primary" th:href="@{/ventas/nueva}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nueva venta</a></div>
+  </div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <form class="toolbar" th:action="@{/ventas}" method="get">
+    <label class="inline-field">Desde <input type="date" class="input" name="desde" th:value="${desde}"></label>
+    <label class="inline-field">Hasta <input type="date" class="input" name="hasta" th:value="${hasta}"></label>
+    <button class="btn">Filtrar</button>
+  </form>
+  <section class="panel">
+    <div class="table-wrap" th:unless="${#lists.isEmpty(ventas)}">
+      <table class="tbl">
+        <thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${ventas}">
+            <td class="cell-main" th:text="${v.id}">1</td>
+            <td class="nowrap" th:text="${#temporals.format(v.fecha,'dd/MM/yyyy HH:mm')}">fecha</td>
+            <td th:text="${v.clienteNombres}">Cliente</td>
+            <td th:text="${v.usuarioNombre}">Vendedor</td>
+            <td class="num" th:text="'S/ ' + ${#numbers.formatDecimal(v.total,1,'COMMA',2,'POINT')}">S/ 0.00</td>
+            <td><span class="chip chip-ok" th:text="${v.estado == 'COMPLETADA'} ? 'Completada' : ${v.estado}">Completada</span></td>
+            <td><div class="row-actions"><a class="btn btn-sm" th:href="@{/ventas/{id}(id=${v.id})}">Ver detalle</a></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(ventas)}">
+      <svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>
+      <strong>No hay ventas en este rango</strong>
+      Cambia las fechas o registra una nueva venta.
+    </div>
+  </section>
+</main>
+</body>
+</html>

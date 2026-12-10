@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('reportes')}"></header>
+<main class="wrap">
+  <div class="page-head"><div><h1>Reportes</h1><p>Analiza ventas y stock, y exporta los datos a Excel.</p></div></div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <form class="toolbar" th:action="@{/reportes}" method="get">
+    <label class="inline-field">Desde <input type="date" class="input" name="desde" th:value="${desde}"></label>
+    <label class="inline-field">Hasta <input type="date" class="input" name="hasta" th:value="${hasta}"></label>
+    <button class="btn">Consultar</button>
+    <div class="head-actions spacer">
+      <a class="btn btn-success" th:href="@{/reportes/ventas.xlsx(desde=${desde},hasta=${hasta})}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Ventas a Excel</a>
+      <a class="btn btn-success" th:href="@{/reportes/inventario.xlsx}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Inventario a Excel</a>
+    </div>
+  </form>
+
+  <section class="kpis" aria-label="Resumen del periodo">
+    <div class="kpi">
+      <div class="kpi-label">Total vendido</div>
+      <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(totalVentas,1,'COMMA',2,'POINT')}">S/ 0.00</div>
+      <div class="kpi-hint">Incluye IGV</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ventas realizadas</div>
+      <div class="kpi-value" th:text="${#lists.size(ventas)}">0</div>
+      <div class="kpi-hint">En el rango seleccionado</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Productos en alerta</div>
+      <div class="kpi-value" th:text="${#lists.size(alertas)}">0</div>
+      <div class="kpi-hint">Stock bajo o agotado</div>
+    </div>
+  </section>
+
+  <div class="dash">
+    <section class="panel">
+      <div class="panel-head"><h2>Ventas del periodo</h2></div>
+      <div class="table-wrap" th:unless="${#lists.isEmpty(ventas)}">
+        <table class="tbl">
+          <thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            <tr th:each="v : ${ventas}">
+              <td><a th:href="@{/ventas/{id}(id=${v.id})}" th:text="${v.id}">1</a></td>
+              <td class="nowrap" th:text="${#temporals.format(v.fecha,'dd/MM/yyyy HH:mm')}">fecha</td>
+              <td th:text="${v.clienteNombres}">Cliente</td>
+              <td th:text="${v.usuarioNombre}">Vendedor</td>
+              <td class="num" th:text="${#numbers.formatDecimal(v.total,1,'COMMA',2,'POINT')}">0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty" th:if="${#lists.isEmpty(ventas)}">
+        <svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>
+        <strong>Sin ventas en este periodo</strong>
+        Prueba con otro rango de fechas.
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Stock bajo o agotado</h2></div>
+      <ul class="alist" th:unless="${#lists.isEmpty(alertas)}">
+        <li th:each="p : ${alertas}">
+          <div>
+            <div class="cell-main" th:text="${p.nombre}">Producto</div>
+            <div class="cell-sub" th:text="${p.stock + ' und. disponibles'}">3 und.</div>
+          </div>
+          <span th:replace="~{fragments/layout :: badgeStock(${p.estadoStock})}"></span>
+        </li>
+      </ul>
+      <div class="empty" th:if="${#lists.isEmpty(alertas)}">
+        <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>
+        <strong>Todo en orden</strong>
+        No hay productos bajo su stock mínimo.
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

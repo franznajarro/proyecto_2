@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Productos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('productos')}"></header>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>Productos</h1><p>Catálogo de artículos de la tienda.</p></div>
+    <div class="head-actions" sec:authorize="hasRole('ADMIN')">
+      <a class="btn btn-primary" th:href="@{/productos/nuevo}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar producto</a>
+    </div>
+  </div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <form class="toolbar" th:action="@{/productos}" method="get" role="search">
+    <div class="search">
+      <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input class="input" name="q" th:value="${q}" placeholder="Buscar por nombre o código" aria-label="Buscar productos">
+    </div>
+    <button class="btn">Buscar</button>
+    <a class="btn" th:href="@{/productos}" th:if="${q != null and !#strings.isEmpty(q)}">Quitar filtro</a>
+  </form>
+  <section class="panel">
+    <div class="table-wrap" th:unless="${#lists.isEmpty(productos)}">
+      <table class="tbl">
+        <thead><tr>
+          <th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th>Estado</th>
+          <th sec:authorize="hasRole('ADMIN')"></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="p : ${productos}" th:classappend="${!p.estado} ? 'is-off'">
+            <td><div class="cell-main" th:text="${p.nombre}">Producto</div><div class="cell-sub" th:text="${p.codigo}">SKU-001</div></td>
+            <td th:text="${p.categoriaNombre}">Categoría</td>
+            <td class="num" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,'COMMA',2,'POINT')}">S/ 0.00</td>
+            <td class="num" th:text="${p.stock}">0</td>
+            <td>
+              <th:block th:if="${p.estado}"><span th:replace="~{fragments/layout :: badgeStock(${p.estadoStock})}"></span></th:block>
+              <span th:unless="${p.estado}" class="chip chip-muted">Inactivo</span>
+            </td>
+            <td sec:authorize="hasRole('ADMIN')">
+              <div class="row-actions">
+                <a class="btn btn-sm" th:href="@{/productos/{id}/editar(id=${p.id})}"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</a>
+                <form class="inline" th:action="@{/productos/{id}/estado(id=${p.id})}" method="post"
+                      th:data-confirm="${p.estado} ? '¿Desactivar este producto? Dejará de aparecer en las ventas.'">
+                  <input type="hidden" name="activo" th:value="${!p.estado}">
+                  <button class="btn btn-sm" th:classappend="${p.estado} ? 'btn-danger'" th:text="${p.estado} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(productos)}">
+      <svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>
+      <strong>No hay productos para mostrar</strong>
+      <span th:text="${q != null and !#strings.isEmpty(q)} ? 'Prueba con otro nombre o código.' : 'Agrega el primer producto del catálogo.'">Agrega productos.</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

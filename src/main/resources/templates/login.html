@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+</svg>
+<main class="login">
+  <section class="login-art" aria-hidden="true">
+    <svg class="court" viewBox="0 0 400 500">
+      <rect x="20" y="20" width="360" height="460"/>
+      <rect x="140" y="20" width="120" height="190"/>
+      <circle cx="200" cy="210" r="60"/>
+      <circle cx="200" cy="64" r="10"/>
+      <line x1="170" y1="42" x2="230" y2="42"/>
+      <path d="M40 20V120A170 170 0 0 0 360 120V20"/>
+    </svg>
+    <div class="brand">
+      <span class="brand-mark" style="background:#fff;color:var(--brand-strong)"><svg class="ico"><use href="#i-ball"/></svg></span>
+      <span>SportZone</span>
+    </div>
+    <div>
+      <h2>Tu tienda, siempre al día</h2>
+      <p>Productos, inventario y ventas en un solo lugar, sin hojas de cálculo sueltas.</p>
+    </div>
+  </section>
+  <section class="login-form">
+    <div class="login-card">
+      <div class="brand m-only">
+        <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-ball"/></svg></span>
+        <span>SportZone</span>
+      </div>
+      <h1>Iniciar sesión</h1>
+      <p>Ingresa con tu cuenta del sistema.</p>
+      <div th:if="${param.error}" class="notice notice-bad" role="alert">
+        <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span>Correo o contraseña incorrectos, cuenta desactivada o bloqueada temporalmente.</span>
+      </div>
+      <div th:if="${param.logout}" class="notice notice-ok" role="status">
+        <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Cerraste sesión correctamente.</span>
+      </div>
+      <form th:action="@{/login}" method="post">
+        <div class="field">
+          <label for="username">Correo</label>
+          <input type="email" id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-block" style="height:42px">Ingresar</button>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

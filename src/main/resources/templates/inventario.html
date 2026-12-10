@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inventario')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('inventario')}"></header>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>Inventario</h1><p>Existencias actuales de los productos activos.</p></div>
+    <div class="head-actions" sec:authorize="hasRole('ADMIN')">
+      <a class="btn btn-success" th:href="@{/reportes/inventario.xlsx}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Exportar a Excel</a>
+    </div>
+  </div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Filtro de inventario">
+      <a th:href="@{/inventario}" th:classappend="${!alertas} ? 'on'">Todos</a>
+      <a th:href="@{/inventario(alertas=true)}" th:classappend="${alertas} ? 'on'">Con alertas</a>
+    </div>
+  </div>
+  <section class="panel">
+    <div class="table-wrap" th:unless="${#lists.isEmpty(productos)}">
+      <table class="tbl">
+        <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Existencias</th><th class="num">Mínimo</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${productos}">
+            <td><div class="cell-main" th:text="${p.nombre}">Producto</div><div class="cell-sub" th:text="${p.codigo}">SKU</div></td>
+            <td th:text="${p.categoriaNombre}">Categoría</td>
+            <td>
+              <div class="level">
+                <span class="meter" th:classappend="${p.estadoStock == 'AGOTADO'} ? 'bad' : (${p.estadoStock == 'BAJO'} ? 'warn' : '')" aria-hidden="true"><i th:style="'width:' + ${p.nivelStock} + '%'"></i></span>
+                <span class="nowrap" style="min-width:64px;text-align:right;font-variant-numeric:tabular-nums" th:text="${p.stock} + ' und.'">0 und.</span>
+              </div>
+            </td>
+            <td class="num" th:text="${p.stockMinimo}">5</td>
+            <td><span th:replace="~{fragments/layout :: badgeStock(${p.estadoStock})}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(productos)}">
+      <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>
+      <strong th:text="${alertas} ? 'No hay productos con alertas' : 'El inventario está vacío'">Sin resultados</strong>
+      <span th:text="${alertas} ? 'Todos los productos están por encima de su stock mínimo.' : 'Agrega productos desde el catálogo.'">Detalle</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

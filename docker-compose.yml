@@ -1,0 +1,84 @@
+# Despliegue completo:      docker compose up -d --build
+# Con monitoreo:            docker compose --profile monitoring up -d --build
+# Requiere un archivo .env (ver .env.example).
+services:
+  db:
+    image: mysql:8.4
+    container_name: proyecto2-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: ${DB_NAME:-proyecto_2_db}
+      MYSQL_USER: ${DB_USER:-proyecto2}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+      TZ: America/Lima
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [red]
+
+  app:
+    build: .
+    container_name: proyecto2-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME:-proyecto_2_db}?serverTimezone=America/Lima&useUnicode=true&characterEncoding=UTF-8
+      DB_USER: ${DB_USER:-proyecto2}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+      ADMIN_CORREO: ${ADMIN_CORREO:-admin@sportzone.pe}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD en .env}
+      COOKIE_SECURE: "false"      # poner "true" cuando haya HTTPS delante (Nginx)
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_logs:/app/logs
+    networks: [red]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: proyecto2-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on: [app]
+    networks: [red]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: proyecto2-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Defina GRAFANA_PASSWORD en .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+    networks: [red]
+
+volumes:
+  db_data:
+  app_logs:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  red:

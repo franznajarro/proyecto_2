@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('')}"></header>
+<main class="wrap narrow">
+  <section class="panel">
+    <div class="empty">
+      <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+      <strong th:text="${status == 403} ? 'Acceso restringido' : 'No se pudo completar la operación'">No se pudo completar la operación</strong>
+      <span th:text="${status == 403} ? 'No tienes permiso para acceder a esta página.' : (${status == 404} ? 'La página que buscas no existe.' : (${mensaje} ?: 'Ocurrió un error inesperado. Intenta nuevamente.'))">Mensaje</span>
+      <div><a class="btn btn-primary" th:href="@{/dashboard}">Volver al inicio</a></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

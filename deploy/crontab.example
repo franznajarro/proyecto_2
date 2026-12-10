@@ -1,0 +1,21 @@
+# Instalar con:  crontab -e   (usuario con permisos sobre los scripts y los directorios de respaldo)
+# Formato: minuto hora día-mes mes día-semana comando
+# Las variables se leen de /etc/proyecto_2/proyecto_2.env (ver deploy/proyecto_2.env.example)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUTA=/opt/proyecto_2/scripts
+
+# Respaldo diario de la base de datos a las 02:00 (con rotación a 14 días)
+0 2 * * *     $RUTA/backup_db.sh        >> /var/log/proyecto_2/cron.log 2>&1
+
+# Verificación real del último respaldo (lo restaura en una BD temporal): domingos 04:00
+0 4 * * 0     $RUTA/verify_backup.sh    >> /var/log/proyecto_2/cron.log 2>&1
+
+# Chequeo de salud de la aplicación cada 5 minutos (reinicia si falla 2 veces seguidas)
+*/5 * * * *   $RUTA/healthcheck.sh      >> /var/log/proyecto_2/cron.log 2>&1
+
+# Reporte de stock bajo (CSV) todos los días a las 07:00
+0 7 * * *     $RUTA/reporte_stock_bajo.sh >> /var/log/proyecto_2/cron.log 2>&1
+
+# Limpieza de logs antiguos: domingos 03:30
+30 3 * * 0    $RUTA/limpiar_logs.sh     >> /var/log/proyecto_2/cron.log 2>&1

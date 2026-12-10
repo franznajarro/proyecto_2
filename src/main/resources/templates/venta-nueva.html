@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva venta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('nueva')}"></header>
+<main class="wrap">
+  <div class="page-head"><div><h1>Nueva venta</h1><p>Al confirmar, el stock se descuenta automáticamente.</p></div></div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <div class="notice notice-warn" th:if="${#lists.isEmpty(productos)}">
+    <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+    <span>No hay productos activos con stock disponible. Revisa el <a th:href="@{/inventario}">inventario</a>.</span>
+  </div>
+  <form th:action="@{/ventas/registrar}" method="post" id="formVenta" th:data-igv="${igv}">
+    <div class="split-wide">
+      <section class="panel">
+        <div class="panel-head"><h2>Datos de la venta</h2></div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="clienteId">Cliente</label>
+            <select id="clienteId" name="clienteId" required>
+              <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${c.documento == '00000000'}"
+                      th:text="${c.nombres + ' (' + c.documento + ')'}">Cliente</option>
+            </select>
+            <span class="hint">¿Cliente nuevo? Regístralo primero en <a th:href="@{/clientes}">Clientes</a>.</span>
+          </div>
+
+          <div class="lines-head"><span>Producto</span><span>Cantidad</span><span class="num">Subtotal</span><span></span></div>
+          <div id="lineas">
+            <div class="line">
+              <select class="producto" name="productoId" aria-label="Producto" required>
+                <option value="">Selecciona un producto</option>
+                <option th:each="p : ${productos}" th:value="${p.id}" th:data-precio="${p.precio}" th:data-stock="${p.stock}"
+                        th:text="${p.nombre + ' (' + p.codigo + ') - S/ ' + p.precio + ' - ' + p.stock + ' disp.'}">Producto</option>
+              </select>
+              <input class="cantidad" type="number" name="cantidad" min="1" value="1" inputmode="numeric" aria-label="Cantidad" required>
+              <span class="sub">0.00</span>
+              <button type="button" class="icon-btn quitar" title="Quitar producto" aria-label="Quitar producto"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="agregar"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar otro producto</button>
+          <div class="notice notice-warn" id="aviso" hidden style="margin:16px 0 0">
+            <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+            <span>Hay cantidades mayores al stock disponible. Reduce la cantidad para continuar.</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel sticky">
+        <div class="panel-head"><h2>Resumen</h2></div>
+        <div class="panel-body">
+          <div class="sum-row"><span>Subtotal</span><span id="subtotal">S/ 0.00</span></div>
+          <div class="sum-row"><span th:text="'IGV (' + ${#numbers.formatDecimal(igv * 100, 1, 0)} + '%)'">IGV (18%)</span><span id="igv">S/ 0.00</span></div>
+          <div class="sum-total"><span>Total a pagar</span><span class="amount" id="total">S/ 0.00</span></div>
+          <button class="btn btn-primary btn-block" id="confirmar" style="height:42px;margin-top:16px" disabled th:disabled="${#lists.isEmpty(productos)}">Confirmar venta</button>
+          <p class="hint" style="margin-top:10px">El servidor recalcula los montos al guardar.</p>
+        </div>
+      </aside>
+    </div>
+  </form>
+</main>
+<script th:src="@{/js/venta.js}" defer></script>
+</body>
+</html>

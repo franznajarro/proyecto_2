@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('categorias')}"></header>
+<main class="wrap">
+  <div class="page-head"><div><h1>Categorías</h1><p>Organiza el catálogo de productos.</p></div></div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head"><h2 th:text="${categoria.id == null} ? 'Nueva categoría' : 'Editar categoría'">Nueva categoría</h2></div>
+      <form class="panel-body" th:action="@{/categorias/guardar}" th:object="${categoria}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" th:field="*{nombre}" maxlength="80" required>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary">Guardar categoría</button>
+          <a class="btn" th:href="@{/categorias}" th:if="${categoria.id != null}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Categoría</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="c : ${categorias}" th:classappend="${!c.estado} ? 'is-off'">
+              <td class="cell-main" th:text="${c.nombre}">Calzado</td>
+              <td><span class="chip" th:classappend="${c.estado} ? 'chip-ok' : 'chip-muted'" th:text="${c.estado} ? 'Activa' : 'Inactiva'">Activa</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-sm" th:href="@{/categorias(editar=${c.id})}"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</a>
+                  <form class="inline" th:action="@{/categorias/{id}/estado(id=${c.id})}" method="post"
+                        th:data-confirm="${c.estado} ? '¿Desactivar esta categoría?'">
+                    <input type="hidden" name="activo" th:value="${!c.estado}">
+                    <button class="btn btn-sm" th:classappend="${c.estado} ? 'btn-danger'" th:text="${c.estado} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Reglas de alerta (se ven en http://localhost:9090/alerts). Los umbrales están justificados en docs/plan-monitoreo.md
+groups:
+  - name: proyecto_2
+    rules:
+      - alert: AplicacionCaida
+        expr: up{job="proyecto_2"} == 0
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "La aplicación no responde"
+          accion: "Revisar el servicio (systemctl status proyecto_2 / docker logs proyecto2-app) y los logs de error."
+
+      - alert: BaseDeDatosSinConexiones
+        expr: increase(hikaricp_connections_timeout_total[5m]) > 0 or hikaricp_connections_pending > 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "La aplicación no consigue conexiones a la base de datos (BD caída o pool agotado)"
+          accion: "Verificar que MySQL esté activo (systemctl status mysql / docker ps) y revisar /actuator/health."
+
+      - alert: ErroresDelServidor
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) > 0.05
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Más de 3 errores 5xx por minuto"
+          accion: "Revisar logs/error.log y logs/app.json.log filtrando level=ERROR."
+
+      - alert: RespuestaLenta
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 1
+        for: 10m
+        labels: { severidad: media }
+        annotations:
+          resumen: "El 95% de las peticiones tarda más de 1 segundo"
+          accion: "Revisar consultas lentas, uso de CPU y memoria de la JVM."
+
+      - alert: PosibleAtaqueDeFuerzaBruta
+        expr: increase(proyecto2_login_fallidos_total[5m]) > 10
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Más de 10 inicios de sesión fallidos en 5 minutos"
+          accion: "Revisar logs/auditoria.json.log (login fallido) e identificar el origen."
+
+      - alert: ProductosConStockBajo
+        expr: proyecto2_inventario_bajo_stock > 5
+        for: 30m
+        labels: { severidad: baja }
+        annotations:
+          resumen: "Hay más de 5 productos bajo su stock mínimo"
+          accion: "Avisar al encargado para reponer inventario (ver reporte diario de stock bajo)."
+
+      - alert: MemoriaJVMAlta
+        expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.85
+        for: 10m
+        labels: { severidad: media }
+        annotations:
+          resumen: "La memoria heap supera el 85%"
+          accion: "Aumentar -Xmx o revisar fugas de memoria."

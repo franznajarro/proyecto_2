@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('inicio')}"></header>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>Inicio</h1><p>Ventas, stock y alertas de tu tienda.</p></div>
+  </div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi">
+      <div class="kpi-label">Ventas del mes</div>
+      <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(ventasMes,1,'COMMA',2,'POINT')}">S/ 0.00</div>
+      <div class="kpi-hint">Solo ventas completadas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Unidades en stock</div>
+      <div class="kpi-value" th:text="${#numbers.formatInteger(stockTotal,1,'COMMA')}">0</div>
+      <div class="kpi-hint">Suma de productos activos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Productos activos</div>
+      <div class="kpi-value" th:text="${productosActivos}">0</div>
+      <div class="kpi-hint" th:text="${#lists.isEmpty(bajoStock)} ? 'Sin alertas de stock' : (${#lists.size(bajoStock)} + ' con stock bajo o agotado')">Sin alertas</div>
+    </div>
+  </section>
+
+  <div class="dash">
+    <section class="panel">
+      <div class="panel-head"><h2>Ventas de los últimos 7 días</h2><span class="muted" style="font-size:.82rem">Montos en soles</span></div>
+      <div class="chart" th:if="${haySemana}" role="img" aria-label="Gráfico de barras de ventas por día">
+        <div class="bar-col" th:each="d, st : ${semana}" th:classappend="${st.last} ? 'hoy'" th:title="${d.dia} + ': S/ ' + ${#numbers.formatDecimal(d.monto,1,'COMMA',2,'POINT')}">
+          <span class="bar-val" th:text="${#numbers.formatDecimal(d.monto,1,'COMMA',0,'POINT')}">0</span>
+          <div class="bar-track"><div class="bar" th:style="'height:' + ${d.pct} + '%'"></div></div>
+          <span class="bar-day" th:text="${d.dia}">lun</span>
+        </div>
+      </div>
+      <div class="empty" th:unless="${haySemana}">
+        <svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>
+        <strong>Aún no hay ventas esta semana</strong>
+        Cuando registres una venta, aparecerá aquí.
+        <div><a class="btn btn-primary" th:href="@{/ventas/nueva}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Registrar venta</a></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Alertas de stock</h2><a th:href="@{/inventario(alertas=true)}" style="font-size:.85rem;font-weight:600">Ver detalle</a></div>
+      <ul class="alist" th:unless="${#lists.isEmpty(bajoStock)}">
+        <li th:each="p : ${bajoStock}">
+          <div>
+            <div class="cell-main" th:text="${p.nombre}">Producto</div>
+            <div class="cell-sub" th:text="${p.stock + ' und. disponibles, mínimo ' + p.stockMinimo}">3 und.</div>
+          </div>
+          <span th:replace="~{fragments/layout :: badgeStock(${p.estadoStock})}"></span>
+        </li>
+      </ul>
+      <div class="empty" th:if="${#lists.isEmpty(bajoStock)}">
+        <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>
+        <strong>Todo en orden</strong>
+        Ningún producto está bajo su stock mínimo.
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

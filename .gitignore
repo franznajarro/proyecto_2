@@ -1,0 +1,13 @@
+*.iml
+*.log
+*.partial
+*.sql.gz
+.env
+.idea/
+.vscode/
+application-local.properties
+backups/
+dependency-check-report.html
+logs/
+reportes/
+target/

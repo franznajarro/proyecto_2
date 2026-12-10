@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title th:text="${titulo} + ' | SportZone'">SportZone</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header th:fragment="nav(activo)" class="topbar" id="nav">
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  </svg>
+  <div class="topbar-in">
+    <a class="brand" th:href="@{/dashboard}">
+      <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-ball"/></svg></span>
+      <span>SportZone</span>
+    </a>
+    <nav class="links" id="links" aria-label="Principal">
+      <a th:href="@{/dashboard}" th:classappend="${activo == 'inicio'} ? 'on'">Inicio</a>
+      <a th:href="@{/productos}" th:classappend="${activo == 'productos'} ? 'on'">Productos</a>
+      <a th:href="@{/inventario}" th:classappend="${activo == 'inventario'} ? 'on'">Inventario</a>
+      <a th:href="@{/clientes}" th:classappend="${activo == 'clientes'} ? 'on'">Clientes</a>
+      <a th:href="@{/ventas}" th:classappend="${activo == 'historial'} ? 'on'">Ventas</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias}" th:classappend="${activo == 'categorias'} ? 'on'">Categorías</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}" th:classappend="${activo == 'usuarios'} ? 'on'">Usuarios</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/reportes}" th:classappend="${activo == 'reportes'} ? 'on'">Reportes</a>
+    </nav>
+    <div class="top-actions">
+      <a class="btn btn-primary btn-sm" th:href="@{/ventas/nueva}">
+        <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">Nueva venta</span>
+      </a>
+      <div class="who">
+        <span class="avatar" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">A</span>
+        <span class="who-name" sec:authentication="name">usuario</span>
+      </div>
+      <form th:action="@{/logout}" method="post" class="inline">
+        <button class="btn btn-sm" title="Cerrar sesión">
+          <svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg><span class="btn-label">Salir</span>
+        </button>
+      </form>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="links">
+        <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div th:fragment="mensajes">
+  <div th:if="${ok}" class="notice notice-ok" role="status" data-auto>
+    <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>
+    <span th:text="${ok}">Operación realizada</span>
+    <button type="button" class="notice-x" data-dismiss aria-label="Cerrar aviso"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div th:if="${error}" class="notice notice-bad" role="alert">
+    <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+    <span th:text="${error}">Error</span>
+    <button type="button" class="notice-x" data-dismiss aria-label="Cerrar aviso"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+</div>
+<span th:fragment="badgeStock(estado)" class="chip"
+      th:classappend="${estado == 'AGOTADO'} ? 'chip-bad' : (${estado == 'BAJO'} ? 'chip-warn' : 'chip-ok')"
+      th:text="${estado == 'AGOTADO'} ? 'Agotado' : (${estado == 'BAJO'} ? 'Stock bajo' : 'Suficiente')">Estado</span>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Clientes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('clientes')}"></header>
+<main class="wrap">
+  <div class="page-head"><div><h1>Clientes</h1><p>Registra y consulta los clientes de tus ventas.</p></div></div>
+  <div th:replace="~{fragments/layout :: mensajes}"></div>
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head"><h2 th:text="${cliente.id == null} ? 'Nuevo cliente' : 'Editar cliente'">Nuevo cliente</h2></div>
+      <form class="panel-body" th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="field">
+          <label for="documento">DNI o RUC</label>
+          <input id="documento" th:field="*{documento}" maxlength="11" inputmode="numeric" pattern="\d{8}|\d{11}" title="8 dígitos (DNI) u 11 dígitos (RUC)" required>
+        </div>
+        <div class="field">
+          <label for="nombres">Nombres o razón social</label>
+          <input id="nombres" th:field="*{nombres}" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="telefono">Teléfono (opcional)</label>
+          <input id="telefono" th:field="*{telefono}" maxlength="15" inputmode="tel">
+        </div>
+        <div class="field">
+          <label for="correo">Correo (opcional)</label>
+          <input id="correo" type="email" th:field="*{correo}" maxlength="120">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary">Guardar cliente</button>
+          <a class="btn" th:href="@{/clientes}" th:if="${cliente.id != null}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+    <div>
+      <form class="toolbar" th:action="@{/clientes}" method="get" role="search">
+        <div class="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input class="input" name="q" th:value="${q}" placeholder="Buscar por nombre o documento" aria-label="Buscar clientes">
+        </div>
+        <button class="btn">Buscar</button>
+      </form>
+      <section class="panel">
+        <div class="table-wrap" th:unless="${#lists.isEmpty(clientes)}">
+          <table class="tbl">
+            <thead><tr><th>Cliente</th><th>Contacto</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="c : ${clientes}">
+                <td><div class="cell-main" th:text="${c.nombres}">Cliente</div><div class="cell-sub" th:text="${c.documento}">00000000</div></td>
+                <td><div th:text="${c.telefono}">-</div><div class="cell-sub" th:text="${c.correo}">-</div></td>
+                <td><div class="row-actions"><a class="btn btn-sm" th:href="@{/clientes(editar=${c.id})}"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>Editar</a></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(clientes)}">
+          <svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>
+          <strong>No se encontraron clientes</strong>
+          Revisa la búsqueda o registra uno nuevo.
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
